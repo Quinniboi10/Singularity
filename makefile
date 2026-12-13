@@ -43,7 +43,6 @@ EXE      ?= Singularity$(EXE_EXT)
 
 # Source and object files
 SRCS     := $(wildcard ./src/*.cpp)
-SRCS     += ./external/fmt/format.cpp
 OBJS     := $(SRCS:.cpp=.o)
 
 # Default target

@@ -7,8 +7,6 @@
 #include <tuple>
 #include <ios>
 
-#include "../external/fmt/fmt/color.h"
-
 #include "bitboard.h"
 #include "movegen.h"
 #include "assert.h"
@@ -574,9 +572,9 @@ end_frc_check:
             os << "\u2502 ";
             for (int file = 0; file < 8; file++) {
                 const auto sq      = static_cast<Square>(rank * 8 + file);
-                const auto fgColor = board.pieces(WHITE).read_sq(sq) ? fmt::color::orange : fmt::color::dark_blue;
+                const auto color = board.pieces(WHITE).read_sq(sq) ? "\x1b[38;2;255;165;0m" : "\x1b[38;2;50;90;200m";
 
-                os << fmt::format(fmt::fg(fgColor), "{}", board.read_sq_char(sq)) << " ";
+                os << color << board.read_sq_char(sq) << "\x1b[0m ";
             }
             os << "\u2502 " << rank + 1 << "   ";
             push_line_info(8 - rank);
