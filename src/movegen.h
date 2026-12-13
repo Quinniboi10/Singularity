@@ -43,6 +43,10 @@ namespace chess::movegen {
         return (mask(masks) | ...);
     }
 
+    BitBoard pawn_attacks_bb(const Color c, const Square sq);
+    BitBoard knight_attacks_bb(const Square sq);
+    BitBoard king_attacks_bb(const Square sq);
+
     BitBoard get_bishop_attacks(Square sq, BitBoard occ);
     BitBoard get_rook_attacks(Square sq, BitBoard occ);
 

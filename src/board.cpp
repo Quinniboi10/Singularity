@@ -542,6 +542,12 @@ end_frc_check:
         return res;
     }
 
+    BitBoard Board::attackers_to(const Square sq) const {
+        BitBoard occ = pieces();
+        return (movegen::get_rook_attacks(sq, occ) & pieces(ROOK, QUEEN)) | (movegen::get_bishop_attacks(sq, occ) & pieces(BISHOP, QUEEN)) | (movegen::pawn_attacks_bb(WHITE, sq) & pieces(BLACK, PAWN))
+            | (movegen::pawn_attacks_bb(BLACK, sq) & pieces(WHITE, PAWN)) | (movegen::knight_attacks_bb(sq) & pieces(KNIGHT)) | (movegen::king_attacks_bb(sq) & pieces(KING));
+    }
+
     std::ostream& operator<<(std::ostream& os, const Board& board) {
         const auto push_line_info = [&](int line) {
             if (line == 1)

@@ -278,6 +278,14 @@ namespace chess::movegen {
         return PAWN_ATTACK_BB[c][sq.sq];
     }
 
+    BitBoard knight_attacks_bb(const Square sq) {
+        return KNIGHT_ATTACKS[sq.sq];
+    }
+
+    BitBoard king_attacks_bb(const Square sq) {
+        return KING_ATTACKS[sq.sq];
+    }
+
     BitBoard pawn_attacks(const Color c, const Board& board) {
         const Direction push_dir    = c == WHITE ? NORTH : SOUTH;
         const BitBoard pawns        = board.pieces(c, PAWN);
