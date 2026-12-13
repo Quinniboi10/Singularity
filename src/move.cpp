@@ -117,6 +117,10 @@ namespace chess {
         return "BAD_MOVE";
     }
 
+    bool Move::operator==(const Move& other) const {
+        return this->move == other.move;
+    }
+
 
     void MoveList::add(const Move m) {
         this->moves[this->length] = m;

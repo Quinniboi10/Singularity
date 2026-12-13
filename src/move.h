@@ -41,6 +41,8 @@ namespace chess {
         MoveType type() const;
 
         std::string str() const;
+
+        bool operator==(const Move& other) const;
     };
 
     class MoveList {
