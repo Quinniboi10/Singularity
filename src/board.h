@@ -140,6 +140,7 @@ namespace chess {
         void revoke_castle(Color c);
         void revoke_castle(Color c, CastlingSide side);
 
+        bool can_castle(Color c) const;
         bool can_castle(Color c, CastlingSide side) const;
         Square castle_sq(Color c, CastlingSide side) const;
 

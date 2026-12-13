@@ -380,6 +380,10 @@ end_frc_check:
         return this->pieces(~this->stm).read_sq(m.to()) || m.type() == EN_PASSANT;
     }
 
+    bool Board::can_castle(const Color c) const {
+        return this->can_castle(c, KINGSIDE) || this->can_castle(c, QUEENSIDE);
+    }
+
     bool Board::can_castle(const Color c, const CastlingSide side) const {
         return this->castling_rights[castle_idx(c, side)] != NO_SQUARE;
     }
