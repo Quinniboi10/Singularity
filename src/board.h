@@ -147,6 +147,7 @@ namespace chess {
         Square castle_sq(Color c, CastlingSide side) const;
 
         Board move(Move m) const;
+        Board null_move() const;
 
         std::string fen() const;
 

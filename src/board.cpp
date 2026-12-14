@@ -499,6 +499,22 @@ end_frc_check:
         return b;
     }
 
+    Board Board::null_move() const {
+        Board b = *this;
+
+        // EP
+        b.hash ^= b.hash_ep();
+        b.ep_square = NO_SQUARE;
+
+        // STM
+        b.stm = ~this->stm;
+        b.hash ^= STM_ZHASH;
+    
+        b.update_check_pin_attack();
+
+        return b;
+    }
+
     std::string Board::fen() const {
         std::string res = "";
 
