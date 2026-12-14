@@ -149,6 +149,7 @@ namespace chess {
         std::string fen() const;
 
         BitBoard attackers_to(Square sq) const;
+        BitBoard attackers_to(Square sq, BitBoard occ) const;
 
         friend std::ostream& operator<<(std::ostream& os, const Board& board);
     };
