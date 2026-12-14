@@ -35,8 +35,8 @@ namespace chess {
 
         std::string str() const;
 
-        void enable(Square sq);
-        void disable(Square sq);
+        BitBoard& enable(Square sq);
+        BitBoard& disable(Square sq);
 
         u64 as_u64() const;
 

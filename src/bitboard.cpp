@@ -107,14 +107,16 @@ namespace chess {
         return os.str();
     }
 
-    void BitBoard::enable(const Square sq) {
+    BitBoard& BitBoard::enable(const Square sq) {
         traced_assert(read_sq(sq) == false);
         this->data |= 1ULL << sq.sq;
+        return *this;
     }
 
-    void BitBoard::disable(const Square sq) {
+    BitBoard& BitBoard::disable(const Square sq) {
         traced_assert(read_sq(sq) == true);
         this->data &= ~(1ULL << sq.sq);
+        return *this;
     }
 
     u64 BitBoard::as_u64() const {
