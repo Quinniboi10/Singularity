@@ -1,22 +1,22 @@
 #ifdef DEFINE_MAIN
 
-#include <iostream>
-#include <string>
+    #include <iostream>
+    #include <string>
 
-#include "movegen.h"
-#include "config.h"
-#include "utils.h"
+    #include "movegen.h"
+    #include "config.h"
+    #include "utils.h"
 
-#ifdef _WIN32
-    #include <windows.h>
-#endif
+    #ifdef _WIN32
+        #include <windows.h>
+    #endif
 
 using namespace chess;
 
 int main() {
-#ifdef _WIN32
+    #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
-#endif
+    #endif
 
     std::cout << "Building movegen databases\r" << std::flush;
 
@@ -24,9 +24,9 @@ int main() {
 
     std::cout << "Databases initialized.    " << std::endl;
 
-#ifdef ENABLE_TESTS
+    #ifdef ENABLE_TESTS
     std::cerr << "WARNING: This is a special build with tests features enabled. This means some features may run slower than expected." << std::endl;
-#endif
+    #endif
 
     std::string command;
     Board board;
@@ -46,7 +46,7 @@ int main() {
         }
         if (command == "isready")
             std::cout << "readyok" << std::endl;
-        
+
         if (tokens[0] == "setoption") {
             const std::string& name = str_lower(tokens[2]);
             const std::string value = [&]() {
@@ -70,6 +70,8 @@ int main() {
             std::cout << "Check mask\n" << board.check_mask.str() << "\n\n";
             std::cout << "Checkers\n" << board.checkers.str() << "\n\n";
             std::cout << "Pinned\n" << board.pinned.str() << "\n\n";
+            std::cout << "Pinners (STM)\n" << board.pinners(board.stm).str() << "\n\n";
+            std::cout << "Pinners (NSTM)\n" << board.pinners(~board.stm).str() << "\n\n";
         }
 
         if (tokens[0] == "position") {

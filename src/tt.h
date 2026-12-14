@@ -12,21 +12,21 @@ struct MovegenTTEntry {
     MovegenTTEntry() = default;
 
     MovegenTTEntry(const u64 hash, const u64 depth, const u64 num_moves) {
-        this->hash = hash;
+        this->hash      = hash;
         this->num_moves = num_moves;
-        this->depth = depth;
+        this->depth     = depth;
     };
 };
 
 class MovegenTranspositionTable {
     std::vector<MovegenTTEntry> entries;
 
-public:
+   public:
     MovegenTranspositionTable(const u64 new_size_mib = 16) {
         const u64 size = new_size_mib * 1024 * 1024 / sizeof(MovegenTTEntry);
         this->entries.resize(size);
         for (int i = 0; i < size; i++) {
-            entries[i].hash = i + 1; // Make sure that there will never be a hit on an uninitialized entry
+            entries[i].hash = i + 1;  // Make sure that there will never be a hit on an uninitialized entry
         }
     }
 

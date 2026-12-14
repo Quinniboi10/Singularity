@@ -87,7 +87,7 @@ namespace chess {
 
         const Color color = is_upper ? WHITE : BLACK;
 
-        const bool is_kingside = c == 'k' || this->pieces(color, KING).get_lsb().file() > c - 'a';
+        const bool is_kingside  = c == 'k' || this->pieces(color, KING).get_lsb().file() > c - 'a';
         const CastlingSide side = is_kingside ? KINGSIDE : QUEENSIDE;
 
         const Direction dir  = side == KINGSIDE ? EAST : WEST;
@@ -142,12 +142,25 @@ namespace chess {
             this->check_mask = -1;
 
         // *** PINNED PIECE LOGIC ***
-        const BitBoard ortho_xrays = movegen::get_xray_rook_attacks(king_sq, occ, friendly) & enemy_ortho;
-        const BitBoard diag_xrays  = movegen::get_xray_bishop_attacks(king_sq, occ, friendly) & enemy_diag;
+        const auto recompute_pinners = [this, occ](const Color c) {
+            const Square king_sq = this->pieces(c, KING).get_lsb();
 
-        BitBoard pinners           = ortho_xrays | diag_xrays;
-        this->pinner_bb[this->stm] = pinners;
+            const BitBoard friendly = this->pieces(c);
 
+            const BitBoard enemy_diag  = this->pieces(~c, BISHOP, QUEEN);
+            const BitBoard enemy_ortho = this->pieces(~c, ROOK, QUEEN);
+
+            const BitBoard ortho_xrays = movegen::get_xray_rook_attacks(king_sq, occ, friendly) & enemy_ortho;
+            const BitBoard diag_xrays  = movegen::get_xray_bishop_attacks(king_sq, occ, friendly) & enemy_diag;
+
+            BitBoard pinners   = ortho_xrays | diag_xrays;
+            this->pinner_bb[c] = pinners;
+        };
+
+        recompute_pinners(WHITE);
+        recompute_pinners(BLACK);
+
+        BitBoard pinners = this->pinners(stm);
         this->pinned = 0;
         while (pinners > 0)
             this->pinned |= movegen::line_segment(pinners.pop_lsb(), king_sq) & friendly;
@@ -266,8 +279,8 @@ namespace chess {
         }
 
         // Check for FRC conditions
-        for (const Color c : { WHITE, BLACK }) {
-            for (const CastlingSide side : { KINGSIDE, QUEENSIDE }) {
+        for (const Color c : {WHITE, BLACK}) {
+            for (const CastlingSide side : {KINGSIDE, QUEENSIDE}) {
                 const Square sq = this->castle_sq(c, side);
                 if (!sq.is_none() && (this->pieces(c, KING).get_lsb().file() != FILE_E || (sq.file() != FILE_A && sq.file() != FILE_H))) {
                     singularity_config.uci_chess960 = true;
@@ -297,6 +310,10 @@ end_frc_check:
 
     BitBoard Board::pieces(const Color c) const {
         return this->color_bb[c];
+    }
+
+    BitBoard Board::pinners(const Color c) const {
+        return this->pinner_bb[c];
     }
 
     void Board::recompute_hash() {
@@ -548,7 +565,7 @@ end_frc_check:
 
     BitBoard Board::attackers_to(const Square sq, const BitBoard occ) const {
         return (movegen::get_rook_attacks(sq, occ) & pieces(ROOK, QUEEN)) | (movegen::get_bishop_attacks(sq, occ) & pieces(BISHOP, QUEEN)) | (movegen::pawn_attacks_bb(WHITE, sq) & pieces(BLACK, PAWN))
-            | (movegen::pawn_attacks_bb(BLACK, sq) & pieces(WHITE, PAWN)) | (movegen::knight_attacks_bb(sq) & pieces(KNIGHT)) | (movegen::king_attacks_bb(sq) & pieces(KING));
+             | (movegen::pawn_attacks_bb(BLACK, sq) & pieces(WHITE, PAWN)) | (movegen::knight_attacks_bb(sq) & pieces(KNIGHT)) | (movegen::king_attacks_bb(sq) & pieces(KING));
     }
 
     std::ostream& operator<<(std::ostream& os, const Board& board) {
@@ -584,7 +601,7 @@ end_frc_check:
         for (int rank = 7; rank >= 0; rank--) {
             os << "\u2502 ";
             for (int file = 0; file < 8; file++) {
-                const auto sq      = static_cast<Square>(rank * 8 + file);
+                const auto sq    = static_cast<Square>(rank * 8 + file);
                 const auto color = board.pieces(WHITE).read_sq(sq) ? "\x1b[38;2;255;165;0m" : "\x1b[38;2;50;90;200m";
 
                 os << color << board.read_sq_char(sq) << "\x1b[0m ";

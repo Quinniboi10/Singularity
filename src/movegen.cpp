@@ -543,7 +543,7 @@ namespace chess::movegen {
 
         if (depth == 0)
             return 1;
-        
+
         MovegenTTEntry* tt_entry = nullptr;
         if (tt.has_value()) {
             tt_entry = &tt->get(board.hash);
@@ -582,7 +582,7 @@ namespace chess::movegen {
             return 1;
         if (depth == 1)
             return generate_moves(board).size();
-        
+
         MovegenTTEntry* tt_entry = nullptr;
         u64 hash;
         if (tt.has_value()) {
@@ -612,7 +612,7 @@ namespace chess::movegen {
     void perft(const Board& board, const std::string& cmd, const bool use_bulk) {
         const auto params = parse_command_pairs(cmd);
 
-        int depth = std::stoi(params.contains("perft") ? params.at("perft") : params.at("bulk"));
+        int depth     = std::stoi(params.contains("perft") ? params.at("perft") : params.at("bulk"));
         int hash_size = params.contains("hash") ? stoi(params.at("hash")) : 0;
 
         std::optional<MovegenTranspositionTable> tt;

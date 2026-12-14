@@ -125,6 +125,8 @@ namespace chess {
         BitBoard pieces() const;
         BitBoard pieces(Color c) const;
 
+        BitBoard pinners(Color c) const;
+
         void recompute_hash();
         u64 approximate_hash_after(Move m) const;
 

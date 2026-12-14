@@ -43,7 +43,7 @@ namespace chess {
 
         // Castling
         const bool is_normal_castle = (from == e1 && to == g1 && board.can_castle(WHITE, KINGSIDE)) || (from == e1 && to == c1 && board.can_castle(WHITE, QUEENSIDE))
-            || (from == e8 && to == g8 && board.can_castle(BLACK, KINGSIDE)) || (from == e8 && to == c8 && board.can_castle(BLACK, QUEENSIDE));
+                                   || (from == e8 && to == g8 && board.can_castle(BLACK, KINGSIDE)) || (from == e8 && to == c8 && board.can_castle(BLACK, QUEENSIDE));
         if (singularity_config.uci_chess960 ? board.pieces(board.stm, ROOK).read_sq(to) : is_normal_castle) {
             to    = board.castle_sq(board.stm, to.sq > from.sq ? KINGSIDE : QUEENSIDE);
             *this = Move(from, to, CASTLE);
