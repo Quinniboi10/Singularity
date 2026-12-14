@@ -553,7 +553,7 @@ namespace chess::movegen {
 
     u64 _perft(const Board& board, const usize depth, std::optional<MovegenTranspositionTable>& tt) {
 #ifdef ENABLE_TESTS
-        const MoveList caps = generate_moves(board, CAPTURES);
+        const MoveList caps = generate_moves(board, NOISY);
         {
             Board new_board = board;
             new_board.recompute_hash();

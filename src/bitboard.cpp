@@ -108,13 +108,21 @@ namespace chess {
     }
 
     BitBoard& BitBoard::enable(const Square sq) {
-        traced_assert(read_sq(sq) == false);
+        traced_assert(!read_sq(sq));
+        return this->enable_unchecked(sq);
+    }
+
+    BitBoard& BitBoard::disable(const Square sq) {
+        traced_assert(read_sq(sq));
+        return this->disable_unchecked(sq);
+    }
+
+    BitBoard& BitBoard::enable_unchecked(const Square sq) {
         this->data |= 1ULL << sq.sq;
         return *this;
     }
 
-    BitBoard& BitBoard::disable(const Square sq) {
-        traced_assert(read_sq(sq) == true);
+    BitBoard& BitBoard::disable_unchecked(const Square sq) {
         this->data &= ~(1ULL << sq.sq);
         return *this;
     }
