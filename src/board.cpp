@@ -479,7 +479,7 @@ end_frc_check:
                 b.revoke_castle(~this->stm, side);
         }
 
-        if (pt == PAWN || to_pt != NO_PIECE_TYPE)
+        if (pt == PAWN || (to_pt != NO_PIECE_TYPE && mt != CASTLE))
             b.halfmove_clock = 0;
         else
             b.halfmove_clock++;
