@@ -561,7 +561,6 @@ namespace chess::movegen {
                 std::cerr << "HASH CHECKS FAILED" << std::endl;
                 std::cerr << board << std::endl;
                 std::exit(1);
-                bool a = std::ranges::contains(caps, Move::null());
             }
         }
 #endif
