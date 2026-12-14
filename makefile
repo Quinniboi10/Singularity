@@ -19,7 +19,7 @@ endif
 
 # Compiler and flags
 CXX      := clang++
-CXXFLAGS := -O3 -fno-finite-math-only -funroll-loops -flto -std=c++23 -DNDEBUG -DDEFINE_MAIN
+CXXFLAGS := -O3 -fno-finite-math-only -funroll-loops -flto -std=c++23 -DNDEBUG
 
 ifeq ($(OS),Windows_NT)
   ARCH := $(PROCESSOR_ARCHITECTURE)
@@ -50,7 +50,7 @@ all: $(EXE)
 
 # Build the objects
 %.o: %.cpp
-	$(CXX) $(CXXFLAGS) $(ARCHFLAGS) $(GIT_HEAD_COMMIT_ID_DEF) -c $< -o $@
+	$(CXX) $(CXXFLAGS) $(ARCHFLAGS) $(GIT_HEAD_COMMIT_ID_DEF) -DDEFINE_MAIN -c $< -o $@
 
 CXXFLAGS += -MMD -MP
 DEPS := $(OBJS:.o=.d)

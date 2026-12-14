@@ -6,6 +6,11 @@
 #include "move.h"
 
 namespace chess::movegen {
+    enum Mode {
+        ALL_MOVES,
+        NOISY
+    };
+
     // Tables from https://github.com/Disservin/chess-library/blob/cf3bd56474168605201a01eb78b3222b8f9e65e4/include/chess.hpp#L780
     constexpr u64 KNIGHT_ATTACKS[64] = {0x0000000000020400, 0x0000000000050800, 0x00000000000A1100, 0x0000000000142200, 0x0000000000284400, 0x0000000000508800, 0x0000000000A01000, 0x0000000000402000,
                                         0x0000000002040004, 0x0000000005080008, 0x000000000A110011, 0x0000000014220022, 0x0000000028440044, 0x0000000050880088, 0x00000000A0100010, 0x0000000040200020,
@@ -55,7 +60,7 @@ namespace chess::movegen {
 
     BitBoard generate_attacks(Color c, const Board& board);
 
-    MoveList generate_moves(const Board& board);
+    MoveList generate_moves(const Board& board, Mode mode);
 
     void perft(const Board& board, const std::string& cmd, bool use_bulk);
 }

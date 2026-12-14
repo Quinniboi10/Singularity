@@ -1,5 +1,6 @@
 #include "movegen.h"
 
+#include <algorithm>
 #include <bit>
 
 #include "stopwatch.h"
@@ -344,7 +345,7 @@ namespace chess::movegen {
     }
 
     // Non-king moves and non-EP moves
-    template<PieceType pt>
+    template<PieceType pt, Mode mode>
     void generate_standard(const Board& board, MoveList& moves, const auto& movegenFunction) {
         BitBoard piece_bb = board.pieces(board.stm, pt);
 
@@ -355,12 +356,12 @@ namespace chess::movegen {
         BitBoard pinned_bb   = piece_bb & board.pinned;
         BitBoard free_bb     = piece_bb ^ pinned_bb;
 
-        const BitBoard non_friendly = ~board.pieces(board.stm);
+        const BitBoard allowed_targets = mode == ALL_MOVES ? ~board.pieces(board.stm) : board.pieces(~board.stm);
 
         while (free_bb) {
             const Square from = free_bb.pop_lsb();
 
-            const BitBoard to_bb = movegenFunction(from) & non_friendly & board.check_mask;
+            const BitBoard to_bb = movegenFunction(from) & allowed_targets & board.check_mask;
 
             deserialize_normal(moves, from, to_bb);
         }
@@ -368,26 +369,22 @@ namespace chess::movegen {
         while (pinned_bb) {
             const Square from = pinned_bb.pop_lsb();
 
-            const BitBoard to_bb = movegenFunction(from) & non_friendly & board.check_mask & line(king_sq, from);
+            const BitBoard to_bb = movegenFunction(from) & allowed_targets & board.check_mask & line(king_sq, from);
 
             deserialize_normal(moves, from, to_bb);
         }
     }
 
+    template<Mode mode>
     void pawn_moves(const Board& board, MoveList& moves) {
         const Color stm = board.stm;
 
         const BitBoard pawns = board.pieces(stm, PAWN);
-        const BitBoard empty = ~board.pieces();
         const BitBoard enemy = board.pieces(~stm);
 
         const Direction push_dir = board.stm == WHITE ? NORTH : SOUTH;
 
         const Square king_sq = board.pieces(stm, KING).get_lsb();
-
-        const BitBoard single_push_pawns = pawns & (~board.pinned | mask(king_sq.file()));
-        const BitBoard single_push       = single_push_pawns.shift(push_dir) & empty;
-        const BitBoard double_push       = single_push.shift(push_dir) & empty & (stm == WHITE ? mask(RANK_4) : mask(RANK_5));
 
         const auto cap_e_mask = board.stm == WHITE ? [](const Square sq) { return MASK_DIAGONAL[diagonal_of(sq)]; } : [](const Square sq) { return MASK_ANTI_DIAGONAL[antidiagonal_of(sq)]; };
         const auto cap_w_mask = board.stm == WHITE ? [](const Square sq) { return MASK_ANTI_DIAGONAL[antidiagonal_of(sq)]; } : [](const Square sq) { return MASK_DIAGONAL[diagonal_of(sq)]; };
@@ -420,11 +417,18 @@ namespace chess::movegen {
             }
         };
 
-        process_bb.operator()<true>(push_dir, single_push & board.check_mask);
-        process_bb.operator()<false>(push_dir * 2, double_push & board.check_mask);
+        if constexpr (mode == ALL_MOVES) {
+            const BitBoard empty = ~board.pieces();
+            const BitBoard single_push_pawns = pawns & (~board.pinned | mask(king_sq.file()));
+            const BitBoard single_push       = single_push_pawns.shift(push_dir) & empty;
+            const BitBoard double_push       = single_push.shift(push_dir) & empty & (stm == WHITE ? mask(RANK_4) : mask(RANK_5));
+    
+            process_bb.template operator()<true>(push_dir, single_push & board.check_mask);
+            process_bb.template operator()<false>(push_dir * 2, double_push & board.check_mask);
+        }
 
-        process_bb.operator()<true>(push_dir + EAST, cap_e & board.check_mask);
-        process_bb.operator()<true>(push_dir + WEST, cap_w & board.check_mask);
+        process_bb.template operator()<true>(push_dir + EAST, cap_e & board.check_mask);
+        process_bb.template operator()<true>(push_dir + WEST, cap_w & board.check_mask);
 
         // En passant is a bit ugly but it's fairly rare so we'll let it slide here
         if (board.ep_square != NO_SQUARE) {
@@ -442,23 +446,27 @@ namespace chess::movegen {
         }
     }
 
+    template<Mode mode>
     void knight_moves(const Board& board, MoveList& moves) {
         const auto get_moves = [](Square from) -> BitBoard { return KNIGHT_ATTACKS[from.sq]; };
-        generate_standard<KNIGHT>(board, moves, get_moves);
+        generate_standard<KNIGHT, mode>(board, moves, get_moves);
     }
 
+    template<Mode mode>
     void diag_moves(const Board& board, MoveList& moves) {
         const BitBoard occ   = board.pieces();
         const auto get_moves = [occ](Square from) -> BitBoard { return get_bishop_attacks(from, occ.as_u64()); };
-        generate_standard<BISHOP>(board, moves, get_moves);
+        generate_standard<BISHOP, mode>(board, moves, get_moves);
     }
 
+    template<Mode mode>
     void ortho_moves(const Board& board, MoveList& moves) {
         const BitBoard occ   = board.pieces();
         const auto get_moves = [occ](Square from) -> BitBoard { return get_rook_attacks(from, occ.as_u64()); };
-        generate_standard<ROOK>(board, moves, get_moves);
+        generate_standard<ROOK, mode>(board, moves, get_moves);
     }
 
+    template<Mode mode>
     void king_moves(const Board& board, MoveList& moves) {
         const Square king_sq = board.pieces(board.stm, KING).get_lsb();
 
@@ -467,7 +475,8 @@ namespace chess::movegen {
         const BitBoard attacked_bb = generate_attacks(~board.stm, board);
 
         BitBoard king_moves = KING_ATTACKS[king_sq.sq];
-        king_moves &= ~board.pieces(board.stm) & ~attacked_bb;
+        king_moves &= ~attacked_bb;
+        king_moves &= mode == ALL_MOVES ? ~board.pieces(board.stm) : board.pieces(~board.stm);
 
         BitBoard checkers = board.checkers;
 
@@ -513,23 +522,38 @@ namespace chess::movegen {
             moves.add(king_sq, board.castle_sq(board.stm, QUEENSIDE), CASTLE);
     }
 
-    MoveList generate_moves(const Board& board) {
+    MoveList generate_moves(const Board& board, const Mode mode) {
         MoveList moves;
-        king_moves(board, moves);
-        if (board.checkers.popcount() > 1)
-            return moves;
 
-        pawn_moves(board, moves);
-        knight_moves(board, moves);
-        diag_moves(board, moves);
-        ortho_moves(board, moves);
-        // Note: Queen moves are done at the same time as bishop/rook moves
+        // A bit ugly but it's the nicest way to do this without defining all this in headers
+        if (mode == ALL_MOVES) {
+            king_moves<ALL_MOVES>(board, moves);
+            if (board.checkers.popcount() > 1)
+                return moves;
+
+            pawn_moves<ALL_MOVES>(board, moves);
+            knight_moves<ALL_MOVES>(board, moves);
+            diag_moves<ALL_MOVES>(board, moves);
+            ortho_moves<ALL_MOVES>(board, moves);
+            // Note: Queen moves are done at the same time as bishop/rook moves
+        }
+        else {
+            king_moves<NOISY>(board, moves);
+            if (board.checkers.popcount() > 1)
+                return moves;
+
+            pawn_moves<NOISY>(board, moves);
+            knight_moves<NOISY>(board, moves);
+            diag_moves<NOISY>(board, moves);
+            ortho_moves<NOISY>(board, moves);
+        }
 
         return moves;
     }
 
     u64 _perft(const Board& board, const usize depth, std::optional<MovegenTranspositionTable>& tt) {
 #ifdef ENABLE_TESTS
+        const MoveList caps = generate_moves(board, CAPTURES);
         {
             Board new_board = board;
             new_board.recompute_hash();
@@ -537,6 +561,7 @@ namespace chess::movegen {
                 std::cerr << "HASH CHECKS FAILED" << std::endl;
                 std::cerr << board << std::endl;
                 std::exit(1);
+                bool a = std::ranges::contains(caps, Move::null());
             }
         }
 #endif
@@ -554,7 +579,7 @@ namespace chess::movegen {
 
         u64 nodes = 0;
 
-        const MoveList moves = generate_moves(board);
+        const MoveList moves = generate_moves(board, ALL_MOVES);
 
         for (const Move m : moves) {
             const Board new_board = board.move(m);
@@ -563,6 +588,13 @@ namespace chess::movegen {
             if (m.type() == STANDARD_MOVE && board.hash_castling() == new_board.hash_castling() && new_board.hash != board.approximate_hash_after(m)) {
                 std::cerr << "HASH CHECKS FAILED FOR " << m.str() << std::endl;
                 std::cerr << board << std::endl;
+                std::exit(1);
+            }
+
+            if (std::ranges::contains(caps, m) != board.is_capture(m)) {
+                std::cerr << "CAPTURE-ONLY MOVEGEN FAILED" << std::endl;
+                std::cerr << board << std::endl;
+                std::cerr << "INCORRECTLY GENERATED " << m.str() << std::endl;
                 std::exit(1);
             }
 #endif
@@ -581,7 +613,7 @@ namespace chess::movegen {
         if (depth == 0)
             return 1;
         if (depth == 1)
-            return generate_moves(board).size();
+            return generate_moves(board, ALL_MOVES).size();
 
         MovegenTTEntry* tt_entry = nullptr;
         u64 hash;
@@ -594,7 +626,7 @@ namespace chess::movegen {
 
         u64 nodes = 0;
 
-        const MoveList moves = generate_moves(board);
+        const MoveList moves = generate_moves(board, ALL_MOVES);
 
         for (const Move m : moves) {
             const Board new_board = board.move(m);
@@ -627,7 +659,7 @@ namespace chess::movegen {
 
         Stopwatch<std::chrono::milliseconds> stopwatch{};
 
-        const MoveList moves = generate_moves(board);
+        const MoveList moves = generate_moves(board, ALL_MOVES);
 
         for (const Move m : moves) {
             const Board new_board = board.move(m);
