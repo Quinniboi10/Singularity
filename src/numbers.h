@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 using u64 = uint64_t;
@@ -19,4 +20,4 @@ using u128 = std::_Unsigned128;
 using u128 = unsigned __int128;
 #endif
 
-using usize = unsigned;
+using usize = std::size_t;
