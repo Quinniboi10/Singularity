@@ -40,7 +40,7 @@ namespace chess {
 
         BitBoard& enable_unchecked(Square sq);
         BitBoard& disable_unchecked(Square sq);
-        
+
         u64 as_u64() const;
 
         std::strong_ordering operator<=>(const BitBoard& other) const {

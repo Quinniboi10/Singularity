@@ -161,7 +161,7 @@ namespace chess {
         recompute_pinners(BLACK);
 
         BitBoard pinners = this->pinners(stm);
-        this->pinned = 0;
+        this->pinned     = 0;
         while (pinners > 0)
             this->pinned |= movegen::line_segment(pinners.pop_lsb(), king_sq) & friendly;
     }
@@ -509,7 +509,7 @@ end_frc_check:
         // STM
         b.stm = ~this->stm;
         b.hash ^= STM_ZHASH;
-    
+
         b.update_check_pin_attack();
 
         return b;

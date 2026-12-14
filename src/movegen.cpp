@@ -27,40 +27,40 @@ namespace chess::movegen {
 
     // Precomputed diagonal masks
     const BitBoard MASK_DIAGONAL[15] = {
-      0x80,
-      0x8040,
-      0x804020,
-      0x80402010,
-      0x8040201008,
-      0x804020100804,
-      0x80402010080402,
-      0x8040201008040201,
-      0x4020100804020100,
-      0x2010080402010000,
-      0x1008040201000000,
-      0x804020100000000,
-      0x402010000000000,
-      0x201000000000000,
-      0x100000000000000,
+        0x80,
+        0x8040,
+        0x804020,
+        0x80402010,
+        0x8040201008,
+        0x804020100804,
+        0x80402010080402,
+        0x8040201008040201,
+        0x4020100804020100,
+        0x2010080402010000,
+        0x1008040201000000,
+        0x804020100000000,
+        0x402010000000000,
+        0x201000000000000,
+        0x100000000000000,
     };
 
     // Precomputed anti-diagonal masks
     const BitBoard MASK_ANTI_DIAGONAL[15] = {
-      0x1,
-      0x102,
-      0x10204,
-      0x1020408,
-      0x102040810,
-      0x10204081020,
-      0x1020408102040,
-      0x102040810204080,
-      0x204081020408000,
-      0x408102040800000,
-      0x810204080000000,
-      0x1020408000000000,
-      0x2040800000000000,
-      0x4080000000000000,
-      0x8000000000000000,
+        0x1,
+        0x102,
+        0x10204,
+        0x1020408,
+        0x102040810,
+        0x10204081020,
+        0x1020408102040,
+        0x102040810204080,
+        0x204081020408000,
+        0x408102040800000,
+        0x810204080000000,
+        0x1020408000000000,
+        0x2040800000000000,
+        0x4080000000000000,
+        0x8000000000000000,
     };
 
     // Reverses a bitboard
@@ -413,22 +413,22 @@ namespace chess::movegen {
             if constexpr (!must_promo) {
                 while (bb > 0) {
                     const Square sq = bb.pop_lsb();
-    
+
                     moves.add(sq - shift, sq);
                 }
             }
         };
 
         // Single push
-        const BitBoard empty = ~board.pieces();
+        const BitBoard empty             = ~board.pieces();
         const BitBoard single_push_pawns = pawns & (~board.pinned | mask(king_sq.file()));
         const BitBoard single_push       = single_push_pawns.shift(push_dir) & empty;
         process_bb.template operator()<true, mode == NOISY>(push_dir, single_push & board.check_mask);
 
         // Double push
         if constexpr (mode == ALL_MOVES) {
-            const BitBoard double_push       = single_push.shift(push_dir) & empty & (stm == WHITE ? mask(RANK_4) : mask(RANK_5));
-    
+            const BitBoard double_push = single_push.shift(push_dir) & empty & (stm == WHITE ? mask(RANK_4) : mask(RANK_5));
+
             process_bb.template operator()<false, false>(push_dir * 2, double_push & board.check_mask);
         }
 
