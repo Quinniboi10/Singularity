@@ -394,7 +394,7 @@ namespace chess::movegen {
         const BitBoard cap_e       = cap_e_pawns.shift(push_dir + EAST) & enemy & ~mask(FILE_A);
         const BitBoard cap_w       = cap_w_pawns.shift(push_dir + WEST) & enemy & ~mask(FILE_H);
 
-        const auto process_bb = [&]<bool can_promo>(Direction shift, BitBoard bb) {
+        const auto process_bb = [&]<bool can_promo, bool must_promo>(Direction shift, BitBoard bb) {
             // Ignore promos at compile time since some moves like double pushes cannot promote
             if constexpr (can_promo) {
                 BitBoard promo_bb = bb & (mask(RANK_1, RANK_8));
@@ -410,25 +410,31 @@ namespace chess::movegen {
                 }
             }
 
-            while (bb > 0) {
-                const Square sq = bb.pop_lsb();
-
-                moves.add(sq - shift, sq);
+            if constexpr (!must_promo) {
+                while (bb > 0) {
+                    const Square sq = bb.pop_lsb();
+    
+                    moves.add(sq - shift, sq);
+                }
             }
         };
 
+        // Single push
+        const BitBoard empty = ~board.pieces();
+        const BitBoard single_push_pawns = pawns & (~board.pinned | mask(king_sq.file()));
+        const BitBoard single_push       = single_push_pawns.shift(push_dir) & empty;
+        process_bb.template operator()<true, mode == NOISY>(push_dir, single_push & board.check_mask);
+
+        // Double push
         if constexpr (mode == ALL_MOVES) {
-            const BitBoard empty = ~board.pieces();
-            const BitBoard single_push_pawns = pawns & (~board.pinned | mask(king_sq.file()));
-            const BitBoard single_push       = single_push_pawns.shift(push_dir) & empty;
             const BitBoard double_push       = single_push.shift(push_dir) & empty & (stm == WHITE ? mask(RANK_4) : mask(RANK_5));
     
-            process_bb.template operator()<true>(push_dir, single_push & board.check_mask);
-            process_bb.template operator()<false>(push_dir * 2, double_push & board.check_mask);
+            process_bb.template operator()<false, false>(push_dir * 2, double_push & board.check_mask);
         }
 
-        process_bb.template operator()<true>(push_dir + EAST, cap_e & board.check_mask);
-        process_bb.template operator()<true>(push_dir + WEST, cap_w & board.check_mask);
+        // Caps
+        process_bb.template operator()<true, false>(push_dir + EAST, cap_e & board.check_mask);
+        process_bb.template operator()<true, false>(push_dir + WEST, cap_w & board.check_mask);
 
         // En passant is a bit ugly but it's fairly rare so we'll let it slide here
         if (board.ep_square != NO_SQUARE) {
@@ -590,7 +596,7 @@ namespace chess::movegen {
                 std::exit(1);
             }
 
-            if (std::ranges::contains(caps, m) != board.is_capture(m)) {
+            if (std::ranges::contains(caps, m) != (board.is_capture(m) || m.type() == PROMOTION)) {
                 std::cerr << "CAPTURE-ONLY MOVEGEN FAILED" << std::endl;
                 std::cerr << board << std::endl;
                 std::cerr << "INCORRECTLY GENERATED " << m.str() << std::endl;
