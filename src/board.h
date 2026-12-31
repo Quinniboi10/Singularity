@@ -60,6 +60,9 @@ namespace chess {
     class Move;
 
     class Board {
+#ifdef SINGULARITY_ALLOW_INTERNALS
+       public:
+#endif
         std::array<BitBoard, 6> piece_bb;
         std::array<BitBoard, 2> color_bb;
 
