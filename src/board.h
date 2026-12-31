@@ -147,6 +147,8 @@ namespace chess {
         Color read_sq_color(const Square sq) const;
         PieceType read_sq(Square sq) const;
 
+        void allow_castle(Color c, Square sq);
+
         void revoke_castle(Color c);
         void revoke_castle(Color c, CastlingSide side);
 

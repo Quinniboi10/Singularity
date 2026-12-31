@@ -412,6 +412,14 @@ end_frc_check:
         return this->castling_rights[castle_idx(c, side)] != NO_SQUARE;
     }
 
+    void Board::allow_castle(const Color c, const Square sq) {
+        if (sq.file() != FILE_A && sq.file() != FILE_H && !singularity_config.uci_chess960) {
+            std::cerr << "Warning: chess960 castling square set while the rest of Singularity is in standard mode" << std::endl;
+        }
+        const Square king_sq = this->pieces(c, KING).get_lsb();
+        this->castling_rights[castle_idx(c, king_sq.sq < sq.sq ? KINGSIDE : QUEENSIDE)] = sq;
+    }
+
     void Board::revoke_castle(const Color c) {
         this->revoke_castle(c, KINGSIDE);
         this->revoke_castle(c, QUEENSIDE);
