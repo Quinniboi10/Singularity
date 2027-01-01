@@ -167,6 +167,11 @@ namespace chess {
         BitBoard attackers_to(Square sq) const;
         BitBoard attackers_to(Square sq, BitBoard occ) const;
 
+        // Clears all internal board position data
+        // Intended to be called promptly before direct board modification
+        // Hashes, pinners, checkers, etc are updated
+        void clear_all();
+
         friend std::ostream& operator<<(std::ostream& os, const Board& board);
     };
 }

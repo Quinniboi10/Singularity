@@ -599,6 +599,21 @@ end_frc_check:
              | (movegen::pawn_attacks_bb(BLACK, sq) & pieces(WHITE, PAWN)) | (movegen::knight_attacks_bb(sq) & pieces(KNIGHT)) | (movegen::king_attacks_bb(sq) & pieces(KING));
     }
 
+    void Board::clear_all() {
+        this->piece_bb.fill(BitBoard{0});
+        this->color_bb.fill(BitBoard{0});
+
+        this->castling_rights.fill(NO_SQUARE);
+
+        this->mailbox.fill(NO_PIECE_TYPE);
+
+        this->stm = WHITE;
+        this->ep_square = NO_SQUARE;
+
+        this->halfmove_clock = 0;
+        this->fullmove_clock = 1;
+    }
+
     std::ostream& operator<<(std::ostream& os, const Board& board) {
         const auto push_line_info = [&](int line) {
             if (line == 1)
